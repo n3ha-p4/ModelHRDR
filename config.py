@@ -3,10 +3,6 @@ Configuration file for DR vs HR Classification Model
 All paths, hyperparameters, and settings are defined here.
 """
 import os
-
-# ============================================================
-# PATHS
-# ============================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Diabetic Retinopathy data
@@ -32,21 +28,13 @@ GRADCAM_DIR = os.path.join(OUTPUT_DIR, "gradcam")
 for d in [OUTPUT_DIR, MODEL_DIR, PLOTS_DIR, GRADCAM_DIR]:
     os.makedirs(d, exist_ok=True)
 
-# ============================================================
-# CLASS LABELS
-# ============================================================
 CLASS_NAMES = ["Diabetic Retinopathy", "Hypertensive Retinopathy"]
 NUM_CLASSES = 2
 
-# ============================================================
-# IMAGE PREPROCESSING
-# ============================================================
-IMAGE_SIZE = 224           # Input size for EfficientNet
-CLAHE_CLIP_LIMIT = 0.03   # CLAHE clip limit for scikit-image
+IMAGE_SIZE = 224         
+CLAHE_CLIP_LIMIT = 0.03   
 
-# ============================================================
-# TRAINING HYPERPARAMETERS
-# ============================================================
+# Training Hyperparameters
 NUM_FOLDS = 5              # K-Fold cross-validation
 BATCH_SIZE = 16            # Smaller batch for CPU training
 NUM_EPOCHS = 20
