@@ -43,7 +43,7 @@ def gather_image_paths_and_labels():
         labels.append(0)
     print(f"  DR images found: {len(dr_files)}")
 
-    # --- Hypertensive Retinopathy images from dedicated folder (label=1) ---
+    # --- Hypertensive Retinopathy images from folder (label=1) ---
     hr_files = glob.glob(os.path.join(config.HR_IMAGES_DIR, "*.*"))
     for f in hr_files:
         paths.append(f)
@@ -72,11 +72,9 @@ def gather_image_paths_and_labels():
 
 def apply_clahe(image_np):
     """
-    Apply CLAHE (Contrast Limited Adaptive Histogram Equalization)
-    using scikit-image to enhance retinal image contrast.
-    This is a standard preprocessing step in retinal image analysis.
+    Applies CLAHE using scikit-image to enhance retinal image contrast.
     """
-    # Convert to LAB color space (if RGB)
+    
     if len(image_np.shape) == 3 and image_np.shape[2] == 3:
         lab = color.rgb2lab(image_np)
         # Apply CLAHE only to the L (lightness) channel
@@ -88,7 +86,6 @@ def apply_clahe(image_np):
         lab[:, :, 0] = l_channel * 100.0  # Scale back
         enhanced = color.lab2rgb(lab)
     else:
-        # Grayscale image
         enhanced = exposure.equalize_adapthist(
             image_np, clip_limit=config.CLAHE_CLIP_LIMIT
         )
@@ -110,7 +107,7 @@ def get_train_transforms():
 
 
 def get_val_transforms():
-    """Validation transforms (no augmentation, only normalize)."""
+    """Validation transforms (no augmentation)."""
     return transforms.Compose([
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.485, 0.456, 0.406],
@@ -121,7 +118,7 @@ def get_val_transforms():
 class RetinopathyDataset(Dataset):
     """
     Custom PyTorch Dataset for retinal images.
-    Applies scikit-image CLAHE preprocessing and torchvision transforms.
+    Applies scikit image CLAHE preprocessing and torchvision transforms.
     """
 
     def __init__(self, image_paths, labels, transform=None):
@@ -136,33 +133,25 @@ class RetinopathyDataset(Dataset):
         img_path = self.image_paths[idx]
         label = self.labels[idx]
 
-        # Load image with scikit-image (returns float64 in [0,1] for most formats)
+        
         image = io.imread(img_path)
 
-        # Handle RGBA or grayscale images
         if len(image.shape) == 2:
             image = color.gray2rgb(image)
         elif image.shape[2] == 4:
             image = color.rgba2rgb(image)
-
-        # Ensure image is float in [0, 1] for scikit-image processing
+            
         if image.dtype == np.uint8:
             image = image.astype(np.float64) / 255.0
 
-        # Resize using scikit-image
         image = sk_transform.resize(
             image, (config.IMAGE_SIZE, config.IMAGE_SIZE, 3),
             anti_aliasing=True
         )
 
-        # Apply CLAHE enhancement with scikit-image
         image = apply_clahe(image)
-
-        # Clip to valid range and convert to uint8 for PIL
         image = np.clip(image, 0, 1)
-        image = (image * 255).astype(np.uint8)
-
-        # Convert to PIL for torchvision transforms
+        image = (image * 255).astype(np.uint8) 
         image = Image.fromarray(image)
 
         if self.transform:
