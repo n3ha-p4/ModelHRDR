@@ -1,17 +1,4 @@
 """
-=============================================================================
-  DR vs HR Retinopathy Classification — Main Entry Point
-=============================================================================
-  This script orchestrates the full pipeline:
-    1. Data collection from all image sources
-    2. Stratified K-Fold cross-validation training with EfficientNet-B0
-    3. Model evaluation (accuracy, precision, recall, F1, confusion matrix)
-    4. GradCAM heatmap generation
-
-  Usage:
-    python main.py                 # Run full pipeline
-    python main.py --gradcam-only  # Only generate GradCAM (requires trained model)
-=============================================================================
 """
 import sys
 import random
@@ -69,36 +56,21 @@ def main():
         model = model.to(device)
         generate_gradcam_grid(model, device, num_samples=5)
         return
-
-    # -------------------------------------------------------
-    # STEP 1: Gather all image paths and labels
-    # -------------------------------------------------------
+      
     print("\n  Step 1: Collecting images...")
     all_paths, all_labels = gather_image_paths_and_labels()
-
-    # -------------------------------------------------------
-    # STEP 2: Train with K-Fold Cross Validation
-    # -------------------------------------------------------
+  
     print("\n  Step 2: Training with cross-validation...")
     all_preds, all_labels_out, all_probs, fold_accs, best_model = run_cross_validation(
         all_paths, all_labels, device
     )
 
-    # -------------------------------------------------------
-    # STEP 3: Evaluate
-    # -------------------------------------------------------
     print("\n  Step 3: Evaluating model...")
     metrics = run_evaluation(all_labels_out, all_preds, all_probs, fold_accs)
 
-    # -------------------------------------------------------
-    # STEP 4: GradCAM Heatmaps
-    # -------------------------------------------------------
     print("\n  Step 4: Generating GradCAM heatmaps...")
     generate_gradcam_grid(best_model, device, num_samples=5)
 
-    # -------------------------------------------------------
-    # DONE
-    # -------------------------------------------------------
     print("\n" + "=" * 60)
     print("  PIPELINE COMPLETE!")
     print("=" * 60)
